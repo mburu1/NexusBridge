@@ -1,0 +1,26 @@
+replicaCount: 2
+
+image:
+  repository: nexusbridge-gateway
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+env:
+  ASPNETCORE_ENVIRONMENT: Production
+
+ingress:
+  enabled: false
+  host: nexusbridge.example.com

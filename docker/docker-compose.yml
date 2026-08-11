@@ -1,0 +1,61 @@
+name: nexusbridge
+
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__SqlServer: Server=sqlserver;Database=NexusBridge;User Id=sa;Password=ChangeMe!2026;TrustServerCertificate=True;
+      ConnectionStrings__Mongo: mongodb://mongo:27017/nexusbridge_logs
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      - sqlserver
+      - mongo
+      - rabbitmq
+      - jaeger
+    volumes:
+      - gateway-logs:/app/logs
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ChangeMe!2026
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.60
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+volumes:
+  sqlserver-data:
+  mongo-data:
+  rabbitmq-data:
+  gateway-logs:
